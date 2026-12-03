@@ -37,6 +37,8 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: python3 scripts/check-release.py "$VERSION"
       - run: go mod tidy -diff
+      - name: Check module archive before tagging
+        run: go -C scripts/check-module-archive run .
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test -race ./...

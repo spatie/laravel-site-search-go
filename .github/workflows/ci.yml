@@ -18,24 +18,58 @@ jobs:
         with:
           go-version: '1.27.x'
           cache: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-      - name: Test template configuration
-        if: hashFiles('configure.py') != ''
-        run: python -m unittest discover -s tests -v
-      - name: Configure sample
-        if: hashFiles('configure.py') != ''
-        run: |
-          python configure.py --repository sample-go --package-name sample --description "A Go package by Spatie"
-          go mod tidy
       - name: Verify module files
         shell: bash
         run: |
           go mod tidy -diff
           go mod verify
+      - name: Check module archive
+        run: go -C scripts/check-module-archive run .
       - name: Check formatting
         shell: bash
         run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test -race -cover ./...
+  search-services:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: sitesearch
+          POSTGRES_PASSWORD: sitesearch-test-only
+          POSTGRES_DB: sitesearch
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sitesearch"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: sitesearch-test-only
+          MARIADB_ROOT_HOST: '%'
+          MARIADB_DATABASE: sitesearch
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      meilisearch:
+        image: getmeili/meilisearch:v1.59.0
+        env:
+          MEILI_NO_ANALYTICS: 'true'
+          MEILI_ENV: development
+        ports: ['7700:7700']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Test PostgreSQL and Meilisearch
+        env:
+          SITE_SEARCH_TEST_DATABASE_URL: postgres://sitesearch:sitesearch-test-only@127.0.0.1:5432/sitesearch?sslmode=disable
+          SITE_SEARCH_TEST_MEILISEARCH_URL: http://127.0.0.1:7700
+        run: go test -race -count=1 ./...
+      - name: Test MariaDB
+        env:
+          SITE_SEARCH_TEST_DATABASE_URL: mariadb://root:sitesearch-test-only@127.0.0.1:3306/sitesearch
+        run: go test -race -count=1 ./...
