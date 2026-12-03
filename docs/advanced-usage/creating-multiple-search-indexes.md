@@ -20,14 +20,16 @@ You can update these fields through the configured Store:
 For example:
 
 ```go
-service := sitesearch.From(ctx)
-site, err := service.Store.FindByName(ctx, "blog")
-if err != nil {
-    return err
+func configureBlog(ctx context.Context) error {
+	service := sitesearch.From(ctx)
+	site, err := service.Store.FindByName(ctx, "blog")
+	if err != nil {
+		return err
+	}
+	site.Enabled = false
+	site.Profile = "blog"
+	return service.Store.Save(ctx, &site)
 }
-site.Enabled = false
-site.Profile = "blog"
-return service.Store.Save(ctx, &site)
 ```
 
 The package owns `IndexName`, `PendingIndexName`, `NumberOfURLsIndexed`, `URLsFound`, `URLsFailed`, `FinishReason`, `CrawlingStartedAt` and `CrawlingEndedAt`. Do not edit them to trigger a crawl. Call `Crawl` or dispatch your configured crawl job instead.
@@ -38,25 +40,25 @@ Go has no PHP model subclasses. Set `cfg.Store` to an adapter for your own model
 
 ```go
 type Store interface {
-    Create(context.Context, *sitesearch.SiteSearchConfig) error
-    Find(context.Context, int64) (sitesearch.SiteSearchConfig, error)
-    FindByName(context.Context, string) (sitesearch.SiteSearchConfig, error)
-    List(context.Context) ([]sitesearch.SiteSearchConfig, error)
-    Save(context.Context, *sitesearch.SiteSearchConfig) error
+	Create(context.Context, *sitesearch.SiteSearchConfig) error
+	Find(context.Context, int64) (sitesearch.SiteSearchConfig, error)
+	FindByName(context.Context, string) (sitesearch.SiteSearchConfig, error)
+	List(context.Context) ([]sitesearch.SiteSearchConfig, error)
+	Save(context.Context, *sitesearch.SiteSearchConfig) error
 }
 ```
 
-`Create` must assign the saved ID. Use stable IDs unique within the application's Store. `Save` must persist configuration state without discarding your model's extra fields. `List` returns all configurations, including disabled ones. The package filters enabled configurations when dispatching jobs. `ModelStore` is the default adapter. The repository's `package_test.go` contains a working custom model adapter, also exercised through the database queue worker in `crawl_test.go`.
+`ModelStore` is the default adapter. A custom store's `Create` method must assign the saved ID. `List` returns all configurations, including disabled ones.
 
 To replace the crawl job, supply a concrete serializable type:
 
 ```go
 type CrawlBlog struct {
-    ConfigID int64 `json:"config_id"`
+	ConfigID int64 `json:"config_id"`
 }
 
 func (j CrawlBlog) Handle(ctx context.Context) error {
-    return sitesearch.From(ctx).Crawl(ctx, j.ConfigID)
+	return sitesearch.From(ctx).Crawl(ctx, j.ConfigID)
 }
 ```
 
@@ -64,8 +66,8 @@ Select it in your configuration callback:
 
 ```go
 cfg.CrawlJob = func(id int64) sitesearch.CrawlJob {
-    return CrawlBlog{ConfigID: id}
+	return CrawlBlog{ConfigID: id}
 }
 ```
 
-The package calls this factory with ID zero during registration to register the actual selected job type. It calls the factory again for each configuration being dispatched. Always return the same concrete type. Keep contexts, functions and live database handles out of serialized fields. A custom job can implement Laravel Go's `JobOptions` to control its queue timeout and retries. Calling `Service.Crawl` inside the job retains the package's crawl timeout, shared lock and promotion behavior.
+The factory must always return the same concrete job type, including when called with ID zero during registration. A custom job can implement Laravel Go's `JobOptions` to control its queue timeout and retries.

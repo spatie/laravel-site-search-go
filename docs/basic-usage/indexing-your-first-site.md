@@ -28,12 +28,15 @@ Make sure your queue worker is running. To crawl immediately in the command proc
 Finally, use the package service to query your index:
 
 ```go
-results, err := sitesearch.From(ctx).Search(ctx, "my-index", "your query", sitesearch.SearchOptions{})
-if err != nil {
-    return err
-}
-for _, hit := range results.Hits {
-    fmt.Println(hit.Title(), hit.URLWithAnchor(), hit.Snippet())
+func searchSite(ctx context.Context) error {
+	results, err := sitesearch.From(ctx).Search(ctx, "my-index", "your query", sitesearch.SearchOptions{})
+	if err != nil {
+		return err
+	}
+	for _, hit := range results.Hits {
+		fmt.Println(hit.Title(), hit.URLWithAnchor(), hit.Snippet())
+	}
+	return nil
 }
 ```
 

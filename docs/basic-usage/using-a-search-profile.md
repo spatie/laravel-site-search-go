@@ -13,10 +13,10 @@ Embed `sitesearch.DefaultProfile` to keep its behavior, or implement the complet
 
 ```go
 type Profile interface {
-    ShouldCrawl(string) bool
-    ShouldIndex(*crawler.Response) bool
-    IndexerFor(*crawler.Response) sitesearch.Indexer
-    ConfigureCrawler(*crawler.Config)
+	ShouldCrawl(string) bool
+	ShouldIndex(*crawler.Response) bool
+	IndexerFor(*crawler.Response) sitesearch.Indexer
+	ConfigureCrawler(*crawler.Config)
 }
 ```
 
@@ -24,15 +24,15 @@ For example, use fewer concurrent connections and exclude a path:
 
 ```go
 type BlogProfile struct {
-    sitesearch.DefaultProfile
+	sitesearch.DefaultProfile
 }
 
 func (BlogProfile) ShouldCrawl(url string) bool {
-    return !strings.Contains(url, "/archive/")
+	return !strings.Contains(url, "/archive/")
 }
 
 func (BlogProfile) ConfigureCrawler(cfg *crawler.Config) {
-    cfg.Concurrency = 2
+	cfg.Concurrency = 2
 }
 ```
 
@@ -40,17 +40,17 @@ Import `github.com/spatie/crawler-go` and the standard `strings` package. Regist
 
 ```go
 cfg.Profiles["blog"] = func(site sitesearch.SiteSearchConfig) (sitesearch.Profile, error) {
-    return BlogProfile{DefaultProfile: sitesearch.DefaultProfile{
-        PageIndexer: cfg.Indexer,
-        IgnoreContentOnURLs: cfg.IgnoreContentOnURLs,
-        DoNotIndexHeaders: cfg.DoNotIndexHeaders,
-    }}, nil
+	return BlogProfile{DefaultProfile: sitesearch.DefaultProfile{
+		PageIndexer:         cfg.Indexer,
+		IgnoreContentOnURLs: cfg.IgnoreContentOnURLs,
+		DoNotIndexHeaders:   cfg.DoNotIndexHeaders,
+	}}, nil
 }
 cfg.DefaultProfile = "blog"
 ```
 
 You may instead set a configuration's `Profile` field to `blog`. A nonempty field overrides `DefaultProfile`. The factory receives the saved configuration, including its `Extra` map, so different sites can use different settings.
 
-Return nil from `IndexerFor` to skip indexing a response. Returning a nil page from an indexer also skips it. These decisions do not stop link discovery. `ShouldCrawl` and `DoNotCrawlURLs` filter candidate URLs, including the seed URL.
+Return nil from `IndexerFor` to skip indexing a response. Links on the page are still followed. `ShouldCrawl` and `DoNotCrawlURLs` exclude URLs from crawling altogether.
 
-`ConfigureCrawler` runs after the default URL scope is configured. It can change the HTTP client, robots policy, concurrency, limits, observers and crawl profile. Replacing `cfg.Profile` there replaces the default scope and exclusions, so apply your own restrictions. Site Search appends its indexing observer afterward. The overall `CrawlTimeout` still bounds the operation.
+Use `ConfigureCrawler` to change crawler options such as concurrency, robots policy or crawl limits. Replacing `cfg.Profile` there also replaces the default URL scope and exclusions, so supply your own restrictions.

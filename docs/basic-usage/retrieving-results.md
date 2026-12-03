@@ -10,12 +10,15 @@ You can retrieve results from an index using `sitesearch.From(ctx).Search`.
 Here's how you can retrieve results from an index named `my-index`:
 
 ```go
-results, err := sitesearch.From(ctx).Search(ctx, "my-index", "your query", sitesearch.SearchOptions{})
-if err != nil {
-    return err
-}
-for _, hit := range results.Hits {
-    fmt.Println(hit.Title(), hit.URLWithAnchor(), hit.Snippet())
+func searchSite(ctx context.Context) error {
+	results, err := sitesearch.From(ctx).Search(ctx, "my-index", "your query", sitesearch.SearchOptions{})
+	if err != nil {
+		return err
+	}
+	for _, hit := range results.Hits {
+		fmt.Println(hit.Title(), hit.URLWithAnchor(), hit.Snippet())
+	}
+	return nil
 }
 ```
 
@@ -65,11 +68,11 @@ Use `hit.URLWithAnchor()` to get the full URL including the fragment. If no anch
 
 ## Hit properties
 
-`Title()` falls back from the page title to the first heading. `Snippet()` chooses the longest of the entry, description and first heading. `HighlightedSnippet()` returns that property's highlighted value when the driver supplies one. Highlight markers are `<em>` tags.
+Use `Title()` for the page title and `Snippet()` for a text excerpt. `HighlightedSnippet()` returns a highlighted excerpt when the driver supplies one.
 
 Treat indexed content as untrusted. Escape text before displaying it. If you render highlighted HTML, sanitize it and only allow the highlight tags your application needs.
 
-`DateModified()` returns a nullable time. Custom properties are in `hit.Extra`, rather than dynamic top-level Go fields. Meilisearch's `_formatted` object is available in `hit.Formatted`, including nested formatted custom properties.
+Custom properties are available in `hit.Extra`.
 
 ## Driver-specific parameters
 

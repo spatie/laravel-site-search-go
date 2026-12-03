@@ -3,16 +3,16 @@ title: Available events
 weight: 5
 ---
 
-You can listen for these events to add extra functionality. Every event has a `Site` field with the configuration snapshot for that crawl.
+You can listen for these events to add extra functionality. Every event has a `Site` field with the configuration for that crawl.
 
 Register listeners in your application's `laravel.Options.Listeners`:
 
 ```go
 Listeners: []laravel.Listener{
-    laravel.Listen(func(ctx context.Context, e sitesearch.IndexedURL) error {
-        log.InfoContext(ctx, "Indexed page", "url", e.URL)
-        return nil
-    }),
+	laravel.Listen(func(ctx context.Context, e sitesearch.IndexedURL) error {
+		log.InfoContext(ctx, "Indexed page", "url", e.URL)
+		return nil
+	}),
 },
 ```
 
@@ -24,7 +24,7 @@ Fired when indexing starts, before a replacement index is created. It contains `
 
 ## IndexingEnded
 
-Fired after successful promotion and deletion of the previous index. It contains the updated `Site`. A listener failure at this point is returned, but does not undo promotion.
+Fired when indexing has ended. It contains the updated `Site`.
 
 ## NewIndexCreated
 
@@ -32,16 +32,21 @@ Fired right before crawling, after creating the replacement index. It contains `
 
 ## IndexedURL
 
-Fired after a response has been indexed. It contains `URL`, `Response` and `Progress`. `Response` is a Crawler Go response, including the original URL, headers, body and discovery URL. `URL` is the indexed page's normalized or customized URL.
+Fired when a URL has been successfully crawled and indexed. It contains:
+
+- `URL`: the indexed URL
+- `Response`: a Crawler Go response, including the URL on which the page was found
+- `Progress`: the number of URLs crawled, failed, found and pending
 
 ## FailedToCrawlURL
 
-Fired when fetching a page fails. It contains `Failure` and `Progress`. `Failure` includes the URL, discovery URL, response status and error.
+Fired when crawling a page fails. It contains:
+
+- `Failure`: the URL, discovery URL, response status and error
+- `Progress`: the number of URLs crawled, failed, found and pending
 
 ## CrawlFinished
 
 Fired when the crawler finishes. It contains `Reason` and `Progress`. Reasons include `completed`, `crawl_limit_reached`, `time_limit_reached` and `interrupted`. Progress includes URLs crawled, failed, found and pending.
 
-The finish reason and counters are saved with the configuration after a successful crawl. A failed replacement saves `interrupted` instead. Crawl completion happens before index finalization and promotion, so this event alone does not mean the new index is active.
-
-Listeners are synchronous. Errors before promotion stop indexing and preserve the previous index. Crawl observers and counters belong to that crawl, not to global event listeners shared by other sites.
+The finish reason and progress counters are saved with the configuration after each crawl. This event fires before the new index replaces the previous one.

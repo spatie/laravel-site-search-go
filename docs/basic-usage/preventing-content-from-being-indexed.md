@@ -20,7 +20,7 @@ To also exclude footers:
 
 ```go
 sitesearch.New(func(cfg *sitesearch.Config) {
-    cfg.IgnoreSelectors = []string{"[data-no-index]", "nav", "footer"}
+	cfg.IgnoreSelectors = []string{"[data-no-index]", "nav", "footer"}
 })
 ```
 
@@ -43,7 +43,7 @@ If a response contains a header listed in `DoNotIndexHeaders`, the page will not
 
 ## Query string handling
 
-The default profile removes the query string from the URL passed to the indexer. Query-bearing URLs are still crawled and their links are followed. The database driver combines entries with the same normalized URL within one update batch. Repeated query variants can still produce separate documents across batches. Meilisearch and the array driver retain individual text entries. Normalized URLs are not a promise of document deduplication.
+By default, query strings are stripped from URLs during indexing. URLs with query strings are still crawled and their links are followed. Unlike PHP, this does not guarantee deduplication across indexing batches.
 
 To preserve query strings, override `IndexerFor` in a [custom profile](using-a-search-profile.md) and return your indexer directly instead of using `DefaultProfile.IndexerFor`.
 

@@ -4,9 +4,9 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-site-search-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-site-search-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/spatie/laravel-site-search-go.svg)](https://pkg.go.dev/github.com/spatie/laravel-site-search-go)
 
-Create a full-text search index from website content in Laravel Go. The database driver uses SQLite FTS5, MySQL FULLTEXT or PostgreSQL text search without a separate search service. The Meilisearch driver adds synonyms and custom ranking rules.
+This package can crawl and index one or more sites. You can think of it as a private Google search. What gets crawled and indexed can be highly customized.
 
-This is the Go port of [Laravel Site Search](https://github.com/spatie/laravel-site-search). Crawling uses [Crawler Go](https://github.com/spatie/crawler-go), including robots.txt support and concurrent requests. Models, crawl jobs, profiles, indexers and search drivers can be replaced.
+Two search drivers are available. The database driver uses SQLite FTS5, MySQL FULLTEXT or PostgreSQL text search without a separate search service. The Meilisearch driver supports synonyms and custom ranking rules.
 
 ## Support us
 
@@ -28,14 +28,14 @@ Install the package explicitly in `bootstrap/app.go`:
 
 ```go
 import (
-    sitesearch "github.com/spatie/laravel-site-search-go"
-    laravel "go.laravel.com"
+	sitesearch "github.com/spatie/laravel-site-search-go"
+	laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
-    return laravel.Options{
-        Packages: []laravel.Package{ sitesearch.New() },
-    }
+	return laravel.Options{
+		Packages: []laravel.Package{sitesearch.New()},
+	}
 }
 ```
 

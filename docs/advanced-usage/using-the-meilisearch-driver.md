@@ -11,15 +11,15 @@ Set the package's default driver:
 
 ```go
 sitesearch.New(func(cfg *sitesearch.Config) {
-    cfg.DefaultDriver = "meilisearch"
+	cfg.DefaultDriver = "meilisearch"
 })
 ```
 
 You can also set `SITE_SEARCH_DRIVER=meilisearch` in your application's environment, or set a saved configuration's `Driver` field to `meilisearch` for one index.
 
-See [the Meilisearch installation docs](https://www.meilisearch.com/docs/learn/getting_started/installation) to install and supervise the server. The package uses Laravel Go's application-scoped HTTP client. Tests can fake those requests with `httpclienttest`.
+See [the Meilisearch installation docs](https://www.meilisearch.com/docs/learn/getting_started/installation) to install the server.
 
-Every index, settings and document write waits for its Meilisearch task to succeed. A failed or canceled task returns an error. Context cancellation stops polling, and each write task has a one-minute timeout.
+The driver waits for Meilisearch to finish indexing before making the new index searchable.
 
 ## Authenticating requests
 
@@ -31,7 +31,7 @@ Set `meilisearch.apiKey` in the saved configuration's `Extra`:
 {"meilisearch": {"apiKey": "your-api-key"}}
 ```
 
-Use a key with the index, task, settings and document permissions needed by your application. Do not expose it to browsers. The driver does not follow redirects, so it will not forward the key to a redirected destination.
+Use a key with index, task, settings and document permissions. Do not expose it to browsers.
 
 ## Customizing the connection URL
 
