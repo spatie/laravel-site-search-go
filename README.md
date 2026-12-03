@@ -55,11 +55,13 @@ laravel site-search:crawl --sync
 Without `--sync`, the crawl command dispatches a job for each enabled site. Configure a queue connection and run `laravel queue:work` to process queued crawls. The old index remains searchable while its replacement is built.
 
 ```go
-results, err := sitesearch.From(r).Search(r, "my-index", "your query", sitesearch.SearchOptions{})
-if err != nil {
-    return web.Fail(err)
+func search(r *web.Request) *web.Response {
+	results, err := sitesearch.From(r).Search(r, "my-index", "your query", sitesearch.SearchOptions{})
+	if err != nil {
+		return web.Fail(err)
+	}
+	return web.JSON(results)
 }
-return web.JSON(results)
 ```
 
 `r` is the handler's `*web.Request` from `go.laravel.com/web`. From a job or listener, pass its `context.Context` instead. `SearchOptions` defaults to 20 results. `Paginate` returns a page with `HasMore`.

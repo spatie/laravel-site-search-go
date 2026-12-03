@@ -26,11 +26,13 @@ Pass a request or a job's context so the package can access its application. An 
 The default limit is 20. Set `Limit` to a pointer to change it. A pointer to zero returns no hits, while preserving the total count. `Offset` skips matching hits.
 
 ```go
-limit := 10
-results, err := sitesearch.From(ctx).Search(ctx, "my-index", "your query", sitesearch.SearchOptions{
-    Limit: &limit,
-    Offset: 20,
-})
+func limitedResults(ctx context.Context) (sitesearch.Results, error) {
+	limit := 10
+	return sitesearch.From(ctx).Search(ctx, "my-index", "your query", sitesearch.SearchOptions{
+		Limit:  &limit,
+		Offset: 20,
+	})
+}
 ```
 
 `Results` contains `Hits`, `TotalCount`, `ProcessingTimeInMs`, `Limit` and `Offset`. Meilisearch's total count may be an estimate.
@@ -40,7 +42,9 @@ results, err := sitesearch.From(ctx).Search(ctx, "my-index", "your query", sites
 Call `Paginate` with the page number and page size:
 
 ```go
-page, err := sitesearch.From(ctx).Paginate(ctx, "my-index", "your query", 2, 20, nil)
+func secondPage(ctx context.Context) (sitesearch.Page, error) {
+	return sitesearch.From(ctx).Paginate(ctx, "my-index", "your query", 2, 20, nil)
+}
 ```
 
 Page numbers start at 1. `HasMore` tells you whether another page exists. `Hits` contains at most the requested page size.

@@ -42,12 +42,14 @@ Import the package as `sitesearch "github.com/spatie/laravel-site-search-go"`. P
 You can also create and crawl a configuration from Go:
 
 ```go
-service := sitesearch.From(ctx)
-site, err := service.CreateIndex(ctx, "my-index", "https://example.com")
-if err != nil {
-    return err
+func indexSite(ctx context.Context) error {
+	service := sitesearch.From(ctx)
+	site, err := service.CreateIndex(ctx, "my-index", "https://example.com")
+	if err != nil {
+		return err
+	}
+	return service.Crawl(ctx, site.ID)
 }
-return service.Crawl(ctx, site.ID)
 ```
 
 The command crawls all enabled sites. `Crawl(ctx, id)` explicitly crawls that one configuration, even if its `Enabled` flag is false.
