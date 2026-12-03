@@ -5,6 +5,8 @@ weight: 90
 
 Run `go test -race ./...` to execute the tests and examples. Run `go vet ./...` for static checks and `go mod tidy -diff` to check dependency metadata. Format code with `gofmt -w .`.
 
+Run `go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...` for additional correctness and idiomatic Go checks.
+
 The default tests use real SQLite FTS5, an isolated Laravel Go application and Laravel's HTTP fake. They cover search results, pagination, document updates, cancellation, HTML extraction and a custom configuration model through the public service and commands.
 
 Crawl tests serve a real local HTTP site. They verify robots.txt, content and crawl exclusions, followed links, query normalization, replacement indexes, failure recovery and overlapping-crawl locks. A custom model, job and profile also run through the real database queue worker.

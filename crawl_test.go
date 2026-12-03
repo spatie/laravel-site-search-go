@@ -175,7 +175,7 @@ func TestFailedCrawlPreservesSearchableIndexAndAllowsRetry(t *testing.T) {
 					return
 				}
 				if fail.Load() && failure == "http" {
-					http.Error(w, "down", 503)
+					http.Error(w, "down", http.StatusServiceUnavailable)
 					return
 				}
 				w.Header().Set("Content-Type", "text/html")
