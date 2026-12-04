@@ -74,7 +74,7 @@ func (s *Service) ProfileFor(site SiteSearchConfig) (Profile, error) {
 func (s *Service) Crawl(ctx context.Context, id int64) error {
 	ctx, cancel := context.WithTimeout(ctx, s.config.CrawlTimeout)
 	defer cancel()
-	lock := cache.Lock(ctx, "site-search:crawl:"+strconv.FormatInt(id, 10), s.config.CrawlTimeout+time.Minute)
+	lock := cache.Lock("site-search:crawl:"+strconv.FormatInt(id, 10), s.config.CrawlTimeout+time.Minute)
 	acquired, err := lock.Run(ctx, func(ctx context.Context) error { return s.crawl(ctx, id) })
 	if err == nil && !acquired {
 		return ErrCrawlInProgress

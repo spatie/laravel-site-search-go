@@ -3,7 +3,7 @@ title: Requirements
 weight: 3
 ---
 
-Laravel Site Search Go requires Go 1.27 or newer and `go.laravel.com v0.1.0`.
+Laravel Site Search Go requires Go 1.27 or newer and `go.laravel.com v0.2.0` or newer.
 
 The default database driver supports SQLite with FTS5, MySQL, MariaDB and PostgreSQL. Register the corresponding Laravel Go database driver in your application. No additional search service is required.
 

@@ -2,6 +2,10 @@
 
 All notable changes will be documented here.
 
+## 0.1.1 - 2026-12-04
+
+- Require Laravel Go v0.2.0 and use its lazy cache locks for crawls.
+
 ## 0.1.0 - 2026-12-03
 
 - Initial Go port of Laravel Site Search using Laravel Go v0.1.0 and Crawler Go v0.1.0.
