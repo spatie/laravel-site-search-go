@@ -8,7 +8,7 @@ You can install this package inside the Laravel Go application whose content nee
 Add the module:
 
 ```sh
-go get github.com/spatie/laravel-site-search-go@v0.1.1
+go get github.com/spatie/laravel-site-search-go@v0.1.2
 ```
 
 ## Register the package
