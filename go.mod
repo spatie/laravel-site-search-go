@@ -6,7 +6,7 @@ require (
 	github.com/PuerkitoBio/goquery v1.14.0
 	github.com/andybalholm/cascadia v1.3.5
 	github.com/spatie/crawler-go v0.1.4
-	go.laravel.com v0.4.0
+	go.laravel.com v0.5.0
 	golang.org/x/net v0.62.0
 )
 
